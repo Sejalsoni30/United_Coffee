@@ -152,6 +152,7 @@ export function ArtOfCoffeeSection({
 
     if (reducedMotion || !stRef.current) {
       setProgress(targetProgress);
+      wrapperRef.current?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
 
@@ -160,6 +161,20 @@ export function ArtOfCoffeeSection({
     window.scrollTo({ top: targetY, behavior: 'auto' });
     ScrollTrigger.update();
   };
+
+  const jumpToStageRef = useRef(jumpToStage);
+  jumpToStageRef.current = jumpToStage;
+
+  useEffect(() => {
+    const onJumpStage = (e) => {
+      const idx = e?.detail?.stageIndex;
+      if (typeof idx === 'number') {
+        jumpToStageRef.current(idx);
+      }
+    };
+    window.addEventListener('united:jump-stage', onJumpStage);
+    return () => window.removeEventListener('united:jump-stage', onJumpStage);
+  }, []);
 
   const handleNext = () => {
     const nextIdx = (activeStageIndex + 1) % stageCount;

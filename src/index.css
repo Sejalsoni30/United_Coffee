@@ -90,6 +90,28 @@ body {
   background-size: 180px 180px;
 }
 
+@keyframes gallerySteam {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.92);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.34;
+  }
+  70% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate3d(-4px, -34px, 0) scale(1.18);
+    opacity: 0;
+  }
+}
+
+.gallery-steam-wisp {
+  animation: gallerySteam 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: .01ms !important;
