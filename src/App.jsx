@@ -6,12 +6,15 @@ import { Loader } from './components/layout/Loader';
 import { FilmGrain } from './components/ui/FilmGrain';
 import { StructuredData } from './components/seo/StructuredData';
 import { HomePage } from './pages/HomePage';
+import { FlavorPage } from './pages/FlavorPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useDeviceTier } from './hooks/useDeviceTier';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import { hasWebGLSupport } from './components/canvas/webglSupport';
+import { SEASONAL_FLAVORS, findFlavorBySlug } from './data/content';
+import { stripBase, withBase } from './utils/paths';
 
 const SharedCanvas = lazy(() =>
   import('./components/canvas/SharedCanvas').then((m) => ({
@@ -21,7 +24,7 @@ const SharedCanvas = lazy(() =>
 
 export default function App() {
   const containerRef = useRef(null);
-  const [path, setPath] = useState(() => window.location.pathname || '/');
+  const [path, setPath] = useState(() => stripBase(window.location.pathname));
   const [sceneReady, setSceneReady] = useState(false);
   const [ready, setReady] = useState(false);
   const [canvasActive, setCanvasActive] = useState(false);
@@ -36,20 +39,43 @@ export default function App() {
   useLenisScroll({ disabled: reducedMotion });
 
   useEffect(() => {
-    const onPopState = () => setPath(window.location.pathname || '/');
+    const onPopState = () => setPath(stripBase(window.location.pathname));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = (nextPath) => {
-    if (nextPath !== path) {
-      window.history.pushState({}, '', nextPath);
-      setPath(nextPath);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  };
+  const navigate = useCallback(
+    (nextPath) => {
+      const clean = stripBase(nextPath);
+      if (clean !== path) {
+        window.history.pushState({}, '', withBase(clean));
+        setPath(clean);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [path]
+  );
 
-  const isHome = path === '/' || path === '';
+  const handleTryInBrewBar = useCallback(
+    (drinkId) => {
+      if (path !== '/' && path !== '') {
+        window.history.pushState({}, '', withBase('/'));
+        setPath('/');
+      }
+      window.setTimeout(() => {
+        if (drinkId) {
+          window.dispatchEvent(
+            new CustomEvent('united:select-drink', { detail: { drinkId } })
+          );
+        }
+        document.querySelector('#brew')?.scrollIntoView({ behavior: 'smooth' });
+      }, 90);
+    },
+    [path]
+  );
+
+  const normalizedPath = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+  const isHome = normalizedPath === '/' || normalizedPath === '';
 
   const renderPage = () => {
     if (isHome) {
@@ -64,7 +90,46 @@ export default function App() {
         />
       );
     }
-    if (path === '/privacy') return <PrivacyPage onNavigate={navigate} />;
+
+    if (normalizedPath === '/privacy') {
+      return <PrivacyPage onNavigate={navigate} />;
+    }
+
+    if (normalizedPath === '/flavors') {
+      return (
+        <FlavorPage
+          onNavigate={navigate}
+          onTryInBrewBar={handleTryInBrewBar}
+        />
+      );
+    }
+
+    if (normalizedPath.startsWith('/seasons/')) {
+      const seasonId = normalizedPath.slice('/seasons/'.length);
+      if (SEASONAL_FLAVORS.some((s) => s.id === seasonId)) {
+        return (
+          <FlavorPage
+            seasonId={seasonId}
+            onNavigate={navigate}
+            onTryInBrewBar={handleTryInBrewBar}
+          />
+        );
+      }
+    }
+
+    if (normalizedPath.startsWith('/flavors/')) {
+      const slug = normalizedPath.slice('/flavors/'.length);
+      if (findFlavorBySlug(slug)) {
+        return (
+          <FlavorPage
+            slug={slug}
+            onNavigate={navigate}
+            onTryInBrewBar={handleTryInBrewBar}
+          />
+        );
+      }
+    }
+
     return <NotFoundPage onNavigate={navigate} />;
   };
 
@@ -84,7 +149,7 @@ export default function App() {
 
         <Loader sceneReady={isHome ? sceneReady : true} onReady={handleLoaderReady} />
         <FilmGrain />
-        <Navbar currentPath={path} onNavigate={navigate} />
+        <Navbar currentPath={normalizedPath} onNavigate={navigate} />
 
         {/* Single shared WebGL context for Process, Brew, and Origins views */}
         {isHome && webglSupported && (
@@ -100,7 +165,7 @@ export default function App() {
         )}
 
         {renderPage()}
-        <Footer onNavigate={navigate} />
+        <Footer currentPath={normalizedPath} onNavigate={navigate} />
       </div>
     </ErrorBoundary>
   );

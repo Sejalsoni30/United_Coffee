@@ -42,10 +42,11 @@ export function ContactSection() {
     }
 
     setSubmitting(true);
+    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || CONTACT.formAction;
     try {
-      const res = await fetch(CONTACT.formAction, {
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
@@ -56,6 +57,11 @@ export function ContactSection() {
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 404 || res.status === 405) {
+          throw new Error(
+            'Contact form endpoint is inactive on static hosting. Set VITE_CONTACT_ENDPOINT (e.g. Formspree) or deploy on Vercel with /api/contact.'
+          );
+        }
         throw new Error(payload.error || 'Unable to send your message right now.');
       }
       setStatus({

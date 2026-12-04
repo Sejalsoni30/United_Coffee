@@ -1,153 +1,86 @@
 import { ArrowUpRight } from 'lucide-react';
-import { BUSINESS, NAVIGATION } from '../../data/content';
+import { BUSINESS, SEASONAL_FLAVORS } from '../../data/content';
+import { withBase } from '../../utils/paths';
 
-export function Footer({ onNavigate }) {
-  const hasSocials =
-    Boolean(BUSINESS.socials.instagram) ||
-    Boolean(BUSINESS.socials.facebook) ||
-    Boolean(BUSINESS.socials.x);
-
-  const hasContactDetails =
-    Boolean(BUSINESS.email) ||
-    Boolean(BUSINESS.phone) ||
-    Boolean(BUSINESS.whatsapp) ||
-    Boolean(BUSINESS.address) ||
-    Boolean(BUSINESS.openingHours) ||
-    Boolean(BUSINESS.googleMapsUrl);
-
-  const handleAnchor = (e, href) => {
+export function Footer({ currentPath = '/', onNavigate }) {
+  const handleRoute = (e, path) => {
     e.preventDefault();
-    onNavigate('/');
-    window.setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
+    onNavigate(path);
   };
 
   return (
     <footer className="border-t border-crema/15 bg-espresso px-4 py-14 text-cream sm:px-6 lg:px-10">
-      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <p className="font-display text-2xl font-semibold tracking-editorial text-cream">
-            {BUSINESS.brand}
-          </p>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-cream/70">
-            {BUSINESS.tagline}
-          </p>
-          {BUSINESS.businessType && (
-            <p className="mt-3 text-xs uppercase tracking-editorial text-crema/80">
-              {BUSINESS.businessType}
-            </p>
-          )}
-        </div>
-
-        <div className="md:col-span-4">
-          <p className="text-xs font-semibold uppercase tracking-editorial text-crema">
-            Explore
-          </p>
-          <ul className="mt-4 grid grid-cols-2 gap-y-2 text-sm text-cream/75">
-            {NAVIGATION.links.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={(e) => handleAnchor(e, item.href)}
-                  className="touch-target inline-flex items-center transition hover:text-crema"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {(hasContactDetails || hasSocials) && (
-          <div className="md:col-span-3">
+      {/* Dynamic Season-Wise Coffee Flavors */}
+      {SEASONAL_FLAVORS && SEASONAL_FLAVORS.length > 0 && (
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-semibold uppercase tracking-editorial text-crema">
-              Connect
+              Seasonal Coffee Flavors
             </p>
-            <div className="mt-4 space-y-2 text-sm text-cream/75">
-              {BUSINESS.address && <p>{BUSINESS.address}</p>}
-              {BUSINESS.openingHours && <p>{BUSINESS.openingHours}</p>}
-              {BUSINESS.email && (
-                <p>
-                  <a
-                    href={`mailto:${BUSINESS.email}`}
-                    className="touch-target inline-flex items-center hover:text-crema"
-                  >
-                    {BUSINESS.email}
-                  </a>
-                </p>
-              )}
-              {BUSINESS.phone && (
-                <p>
-                  <a
-                    href={`tel:${BUSINESS.phone}`}
-                    className="touch-target inline-flex items-center hover:text-crema"
-                  >
-                    {BUSINESS.phone}
-                  </a>
-                </p>
-              )}
-              {BUSINESS.googleMapsUrl && (
-                <p>
-                  <a
-                    href={BUSINESS.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="touch-target inline-flex items-center gap-1 text-crema hover:underline"
-                  >
-                    Directions <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </p>
-              )}
-              {hasSocials && (
-                <div className="flex flex-wrap gap-3 pt-2">
-                  {BUSINESS.socials.instagram && (
-                    <a
-                      href={BUSINESS.socials.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="touch-target inline-flex items-center text-xs uppercase tracking-editorial text-cream/80 hover:text-crema"
-                    >
-                      Instagram
-                    </a>
-                  )}
-                  {BUSINESS.socials.facebook && (
-                    <a
-                      href={BUSINESS.socials.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="touch-target inline-flex items-center text-xs uppercase tracking-editorial text-cream/80 hover:text-crema"
-                    >
-                      Facebook
-                    </a>
-                  )}
-                  {BUSINESS.socials.x && (
-                    <a
-                      href={BUSINESS.socials.x}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="touch-target inline-flex items-center text-xs uppercase tracking-editorial text-cream/80 hover:text-crema"
-                    >
-                      X
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
+            <a
+              href={withBase('/flavors')}
+              onClick={(e) => handleRoute(e, '/flavors')}
+              className={`touch-target inline-flex items-center gap-1 text-xs uppercase tracking-editorial transition hover:text-crema ${
+                currentPath === '/flavors' ? 'text-crema' : 'text-cream/70'
+              }`}
+            >
+              View all seasons <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
           </div>
-        )}
-      </div>
 
-      <div className="mx-auto mt-12 flex max-w-7xl flex-col items-start justify-between gap-4 border-t border-crema/10 pt-6 text-xs text-cream/55 sm:flex-row sm:items-center">
+          <div className="mt-6 grid grid-cols-2 gap-8 lg:grid-cols-4">
+            {SEASONAL_FLAVORS.map((group) => {
+              const seasonPath = `/seasons/${group.id}`;
+              return (
+                <div key={group.id}>
+                  <a
+                    href={withBase(seasonPath)}
+                    onClick={(e) => handleRoute(e, seasonPath)}
+                    className={`touch-target inline-flex items-center font-display text-xl transition hover:text-crema ${
+                      currentPath === seasonPath ? 'text-crema' : 'text-cream'
+                    }`}
+                  >
+                    {group.season}
+                  </a>
+                  <p className="mt-0.5 text-[11px] uppercase tracking-editorial text-cream/45">
+                    {group.subtitle}
+                  </p>
+                  <ul className="mt-3 space-y-1">
+                    {group.flavors.map((flavor) => {
+                      const flavorPath = `/flavors/${flavor.slug}`;
+                      const isActive = currentPath === flavorPath;
+                      return (
+                        <li key={flavor.slug}>
+                          <a
+                            href={withBase(flavorPath)}
+                            onClick={(e) => handleRoute(e, flavorPath)}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`touch-target inline-flex items-center text-sm transition hover:text-crema ${
+                              isActive
+                                ? 'font-medium text-crema underline underline-offset-4'
+                                : 'text-cream/75'
+                            }`}
+                          >
+                            {flavor.name}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="mx-auto mt-10 flex max-w-7xl flex-col items-start justify-between gap-4 border-t border-crema/10 pt-6 text-xs text-cream/55 sm:flex-row sm:items-center">
         <p>
-          © {new Date().getFullYear()} {BUSINESS.brand}. All rights reserved.
+          © {new Date().getFullYear()} {BUSINESS.brand}. {BUSINESS.tagline}
         </p>
         <a
-          href="/privacy"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('/privacy');
-          }}
+          href={withBase('/privacy')}
+          onClick={(e) => handleRoute(e, '/privacy')}
           className="touch-target inline-flex items-center transition hover:text-crema"
         >
           Privacy Policy

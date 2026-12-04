@@ -443,3 +443,205 @@ export const CONTACT = {
     'Questions about wholesale, brewing guidance, or private tastings? Send us a note.',
   formAction: '/api/contact',
 };
+
+export const SEASONAL_FLAVORS = [
+  {
+    id: 'spring',
+    season: 'Spring',
+    subtitle: 'Floral & Citrus Clarity',
+    accent: '#D8B476',
+    description:
+      'Bright, aromatic infusions celebrating crisp morning light, bergamot blossom, and delicate stone-fruit sweetness.',
+    flavors: [
+      {
+        slug: 'jasmine-bergamot',
+        name: 'Jasmine & Bergamot',
+        tagline: 'Delicate white floral lift over bright citrus espresso.',
+        description:
+          'Steeped botanical jasmine petals meet high-altitude washed espresso for an aromatic cup that finishes clean like steeped tea.',
+        tastingNotes: ['White Jasmine', 'Bergamot Zest', 'Wild Honey'],
+        roastProfile: 'Light City',
+        servingStyle: 'Hot or Flash-Chilled',
+        brewPairing: 'Double Espresso',
+        recommendedDrinkId: 'espresso',
+      },
+      {
+        slug: 'honey-orange-blossom',
+        name: 'Honey Orange Blossom',
+        tagline: 'Silky micro-foam kissed with raw blossom honey and sweet citrus peel.',
+        description:
+          'Warm orange blossom aroma folded into velvety steamed milk, balancing espresso caramelization with soft springtime sweetness.',
+        tastingNotes: ['Orange Blossom', 'Raw Honey', 'Toasted Brioche'],
+        roastProfile: 'Light-Medium',
+        servingStyle: 'Hot or Iced',
+        brewPairing: 'Signature Latte',
+        recommendedDrinkId: 'latte',
+      },
+      {
+        slug: 'lavender-oat',
+        name: 'Lavender Oat',
+        tagline: 'Culinary highland lavender balanced with creamy toasted grain.',
+        description:
+          'Lightly infused culinary lavender softens cocoa-toned espresso beneath a dense, velvety cap of micro-foam.',
+        tastingNotes: ['Highland Lavender', 'Toasted Oat', 'Milk Chocolate'],
+        roastProfile: 'Medium',
+        servingStyle: 'Warm Silk',
+        brewPairing: 'Cappuccino',
+        recommendedDrinkId: 'cappuccino',
+      },
+    ],
+  },
+  {
+    id: 'summer',
+    season: 'Summer',
+    subtitle: 'Crisp & Chilled Infusions',
+    accent: '#C07A3E',
+    description:
+      'Refreshing slow-brewed pours and bright chilled pairings built for long sunlit afternoons.',
+    flavors: [
+      {
+        slug: 'salted-caramel-tonic',
+        name: 'Salted Caramel Tonic',
+        tagline: 'Effervescent brightness cut with burnt sugar and sea salt.',
+        description:
+          'Freshly pulled espresso poured gently over chilled mineral tonic and a whisper of sea-salted caramel reduction.',
+        tastingNotes: ['Burnt Caramel', 'Sparkling Citrus', 'Sea Salt'],
+        roastProfile: 'Medium',
+        servingStyle: 'Over Clear Ice',
+        brewPairing: 'Iced Americano Base',
+        recommendedDrinkId: 'americano',
+      },
+      {
+        slug: 'madagascar-vanilla',
+        name: 'Madagascar Vanilla',
+        tagline: 'Whole-pod vanilla bean steep with creamy sweet body.',
+        description:
+          'Real vanilla bean caviar infused gently with warm espresso and chilled milk for a smooth, aromatic summer classic.',
+        tastingNotes: ['Vanilla Bean', 'Sweet Cream', 'Roasted Almond'],
+        roastProfile: 'Medium',
+        servingStyle: 'Chilled or Over Ice',
+        brewPairing: 'Silky Latte',
+        recommendedDrinkId: 'latte',
+      },
+      {
+        slug: 'toasted-coconut',
+        name: 'Toasted Coconut',
+        tagline: 'Warm caramelized coconut cream layered beneath espresso crema.',
+        description:
+          'Lightly toasted coconut meets nutty Brazilian-inspired roast notes for a tropical, velvety finish.',
+        tastingNotes: ['Toasted Coconut', 'Cane Sugar', 'Hazelnut'],
+        roastProfile: 'Medium-Dark',
+        servingStyle: 'Iced Micro-Foam',
+        brewPairing: 'Cappuccino',
+        recommendedDrinkId: 'cappuccino',
+      },
+    ],
+  },
+  {
+    id: 'autumn',
+    season: 'Autumn',
+    subtitle: 'Spiced & Roasted Warmth',
+    accent: '#B96B32',
+    description:
+      'Nutty, browned-sugar depths and aromatic whole spices crafted for crisp mornings.',
+    flavors: [
+      {
+        slug: 'cardamom-brown-butter',
+        name: 'Cardamom Brown Butter',
+        tagline: 'Freshly cracked green cardamom with caramelized browned butter.',
+        description:
+          'Fragrant green cardamom pods steeped into steamed milk alongside rich toasted butterscotch notes and double espresso.',
+        tastingNotes: ['Green Cardamom', 'Brown Butter', 'Panela'],
+        roastProfile: 'Medium',
+        servingStyle: 'Hot Velvet',
+        brewPairing: 'Signature Latte',
+        recommendedDrinkId: 'latte',
+      },
+      {
+        slug: 'maple-hazelnut',
+        name: 'Maple Hazelnut',
+        tagline: 'Amber maple syrup meets roasted Piedmont-style hazelnut.',
+        description:
+          'Deep woody sweetness and roasted nut character cushioned under a thick, warm cappuccino dome.',
+        tastingNotes: ['Amber Maple', 'Roasted Hazelnut', 'Toffee'],
+        roastProfile: 'Medium-Dark',
+        servingStyle: 'Hot Micro-Foam',
+        brewPairing: 'Cappuccino',
+        recommendedDrinkId: 'cappuccino',
+      },
+      {
+        slug: 'smoked-cinnamon',
+        name: 'Smoked Cinnamon',
+        tagline: 'Ceylon cinnamon bark warmth anchored by syrupy espresso.',
+        description:
+          'Warming Ceylon cinnamon spice folded directly into freshly extracted espresso for a bold, lingering finish.',
+        tastingNotes: ['Ceylon Cinnamon', 'Dark Clove', 'Molasses'],
+        roastProfile: 'Medium-Dark',
+        servingStyle: 'Hot Short Pour',
+        brewPairing: 'Double Espresso',
+        recommendedDrinkId: 'espresso',
+      },
+    ],
+  },
+  {
+    id: 'winter',
+    season: 'Winter',
+    subtitle: 'Deep Cacao & Fireside Spice',
+    accent: '#E2B878',
+    description:
+      'Full-bodied, dark-roast comforts layered with single-origin cacao and warming winter botanicals.',
+    flavors: [
+      {
+        slug: 'dark-cacao-velvet',
+        name: 'Dark Cacao Velvet',
+        tagline: 'Bittersweet dark ganache melted under rich winter espresso.',
+        description:
+          'Seventy-percent dark cacao melted slowly at the base of the glass, crowned with hot espresso and glossy micro-foam.',
+        tastingNotes: ['70% Dark Cacao', 'Espresso Crema', 'Roasted Fig'],
+        roastProfile: 'Dark Roast',
+        servingStyle: 'Rich Hot',
+        brewPairing: 'Signature Mocha',
+        recommendedDrinkId: 'mocha',
+      },
+      {
+        slug: 'roasted-chestnut',
+        name: 'Roasted Chestnut',
+        tagline: 'Fireside chestnut praline folded into silky winter milk.',
+        description:
+          'Nutty caramelized chestnut sweetness paired with low-acidity dark roast espresso for lingering winter warmth.',
+        tastingNotes: ['Roasted Chestnut', 'Praline', 'Demerara'],
+        roastProfile: 'Medium-Dark',
+        servingStyle: 'Hot Latte',
+        brewPairing: 'Signature Latte',
+        recommendedDrinkId: 'latte',
+      },
+      {
+        slug: 'peppermint-cacao',
+        name: 'Peppermint Cacao',
+        tagline: 'Crisp garden mint lifting deep chocolate espresso.',
+        description:
+          'Cool botanical peppermint leaf balanced against velvety dark chocolate ganache and bold espresso extraction.',
+        tastingNotes: ['Garden Peppermint', 'Bittersweet Cacao', 'Sweet Cream'],
+        roastProfile: 'Dark Roast',
+        servingStyle: 'Hot Winter Pour',
+        brewPairing: 'Signature Mocha',
+        recommendedDrinkId: 'mocha',
+      },
+    ],
+  },
+];
+
+export function findFlavorBySlug(slug) {
+  for (const group of SEASONAL_FLAVORS) {
+    const match = group.flavors.find((f) => f.slug === slug);
+    if (match) return { seasonGroup: group, flavor: match };
+  }
+  return null;
+}
+
+export function getAllFlavorsFlat() {
+  return SEASONAL_FLAVORS.flatMap((group) =>
+    group.flavors.map((flavor) => ({ ...flavor, seasonGroup: group }))
+  );
+}
+

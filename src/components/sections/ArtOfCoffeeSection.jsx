@@ -228,7 +228,7 @@ export function ArtOfCoffeeSection({
                 )
               ) : (
                 <img
-                  src="/og-image.jpg"
+                  src={`${import.meta.env.BASE_URL}og-image.jpg`}
                   alt={currentStage.title}
                   className="h-full w-full rounded-3xl object-cover shadow-glass"
                 />

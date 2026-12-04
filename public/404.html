@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>UNITED COFFEE</title>
+    <script>
+      // Redirect GitHub Pages deep links back to the SPA base path
+      (function (l) {
+        var segments = l.pathname.split('/').filter(Boolean);
+        var baseSegments = 1; // '/United_Coffee'
+        var base = segments.length >= baseSegments && segments[0] === 'United_Coffee'
+          ? '/' + segments.slice(0, baseSegments).join('/')
+          : '';
+        var routePath = '/' + segments.slice(base ? baseSegments : 0).join('/');
+        var query = l.search ? '&q=' + encodeURIComponent(l.search.slice(1)) : '';
+        l.replace(
+          l.protocol + '//' + l.host + base + '/?p=' + encodeURIComponent(routePath) + query + l.hash
+        );
+      })(window.location);
+    </script>
+  </head>
+  <body style="background:#150c08;color:#f3e6d1;"></body>
+</html>

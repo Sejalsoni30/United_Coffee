@@ -50,10 +50,23 @@ export function PerfectCupSection({
   }, [onVisibilityChange]);
 
   useEffect(() => {
+    const onSelectDrink = (e) => {
+      const nextId = e?.detail?.drinkId;
+      if (!nextId) return;
+      if (BREW_EXPERIENCE.drinks.some((d) => d.id === nextId)) {
+        tweenRef.current?.kill();
+        setSelectedId(nextId);
+        setIsBrewing(false);
+        setHasBrewed(false);
+        setBrewProgress(reducedMotion ? 1 : 0);
+      }
+    };
+    window.addEventListener('united:select-drink', onSelectDrink);
     return () => {
       tweenRef.current?.kill();
+      window.removeEventListener('united:select-drink', onSelectDrink);
     };
-  }, []);
+  }, [reducedMotion]);
 
   const handleSelectDrink = (id) => {
     tweenRef.current?.kill();
@@ -162,7 +175,7 @@ export function PerfectCupSection({
                   )
                 ) : (
                   <img
-                    src="/og-image.jpg"
+                    src={`${import.meta.env.BASE_URL}og-image.jpg`}
                     alt={`${activeDrink.name} glass presentation`}
                     className="h-full w-full rounded-3xl object-cover"
                   />
