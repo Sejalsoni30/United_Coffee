@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, AlertCircle, Mail, MapPin, Phone, Clock } from 'lucide-react';
 import { BUSINESS, CONTACT } from '../../data/content';
+import { isFirebaseConfigured } from '../../lib/firebase';
 
 export function ContactSection() {
   const formLoadedAt = useRef(Date.now());
@@ -42,8 +43,38 @@ export function ContactSection() {
     }
 
     setSubmitting(true);
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || CONTACT.formAction;
+    const customEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT;
+
+    // Anti-spam honeypot & minimum interaction delay check
+    if (form.website) {
+      setStatus({ type: 'success', text: 'Thank you — your message has been delivered.' });
+      setForm({ name: '', email: '', message: '', website: '' });
+      setSubmitting(false);
+      return;
+    }
+    if (Date.now() - formLoadedAt.current < 1200) {
+      setStatus({ type: 'error', text: 'Please wait a moment before submitting.' });
+      setSubmitting(false);
+      return;
+    }
+
     try {
+      if (isFirebaseConfigured() && !customEndpoint) {
+        const { saveContactMessage } = await import('../../lib/db');
+        await saveContactMessage({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        });
+        setStatus({
+          type: 'success',
+          text: 'Thank you — your message has been saved.',
+        });
+        setForm({ name: '', email: '', message: '', website: '' });
+        return;
+      }
+
+      const endpoint = customEndpoint || CONTACT.formAction;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -59,7 +90,7 @@ export function ContactSection() {
       if (!res.ok) {
         if (res.status === 404 || res.status === 405) {
           throw new Error(
-            'Contact form endpoint is inactive on static hosting. Set VITE_CONTACT_ENDPOINT (e.g. Formspree) or deploy on Vercel with /api/contact.'
+            'Contact endpoint is not active on static hosting. Configure Firebase or VITE_CONTACT_ENDPOINT.'
           );
         }
         throw new Error(payload.error || 'Unable to send your message right now.');
@@ -70,10 +101,14 @@ export function ContactSection() {
       });
       setForm({ name: '', email: '', message: '', website: '' });
     } catch (err) {
+      const msg =
+        err?.code === 'permission-denied'
+          ? 'Firestore security rules blocked this write. Allow public create on contact_messages in Firebase Console.'
+          : err?.message;
       setStatus({
         type: 'error',
         text:
-          err.message ||
+          msg ||
           'Message delivery failed. Please check your connection or try again later.',
       });
     } finally {

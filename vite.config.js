@@ -12,6 +12,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-three': ['three', '@react-three/fiber', '@react-three/drei'],
           'vendor-motion': ['gsap', 'framer-motion', 'lenis'],
+          'vendor-firebase': ['firebase/app', 'firebase/firestore'],
         },
       },
     },
