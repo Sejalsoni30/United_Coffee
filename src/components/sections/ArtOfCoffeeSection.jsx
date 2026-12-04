@@ -76,7 +76,7 @@ export function ArtOfCoffeeSection({
         onVisibilityChange?.('journey', entry.isIntersecting);
         if (!entry.isIntersecting) setAutoPlay(false);
       },
-      { rootMargin: '40px' }
+      { rootMargin: '180px' }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -192,28 +192,28 @@ export function ArtOfCoffeeSection({
     >
       <div
         ref={pinnedRef}
-        className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden px-4 pb-6 pt-20 sm:px-6 sm:pt-24 lg:px-10"
+        className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-3 pb-3 pt-[72px] sm:px-6 sm:pb-5 sm:pt-20 lg:h-screen lg:px-10 lg:pb-6 lg:pt-24"
       >
         {/* Top Editorial Header */}
         <div className="relative z-30 mx-auto w-full max-w-7xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
+          <p className="text-[10px] font-semibold uppercase tracking-widePlus text-crema sm:text-xs">
             {ART_OF_COFFEE.eyebrow}
           </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-cream sm:text-5xl">
+          <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-cream sm:mt-2 sm:text-4xl lg:text-5xl">
             {ART_OF_COFFEE.heading}
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs text-cream/75 sm:text-sm">
+          <p className="mx-auto mt-1 hidden max-w-xl text-xs text-cream/75 sm:block sm:text-sm">
             {ART_OF_COFFEE.subtitle}
           </p>
         </div>
 
         {/* Center 3D Stage + Floating Glass Info Card */}
-        <div className="relative z-30 mx-auto my-auto grid w-full max-w-7xl items-center gap-6 py-4 lg:grid-cols-12">
+        <div className="relative z-30 mx-auto my-auto grid w-full max-w-7xl items-center gap-3 py-2 sm:gap-5 lg:grid-cols-12 lg:gap-6 lg:py-4">
           {/* 3D Viewport */}
           <div className="order-1 lg:order-2 lg:col-span-7">
             <div
               ref={viewRef}
-              className="relative mx-auto h-[300px] w-full max-w-[640px] sm:h-[380px] lg:h-[460px]"
+              className="relative mx-auto h-[210px] w-full max-w-[640px] sm:h-[290px] lg:h-[440px]"
             >
               {webglSupported ? (
                 isVisible && (
@@ -238,12 +238,12 @@ export function ArtOfCoffeeSection({
 
           {/* Stage Details Glass Panel */}
           <div className="order-2 lg:order-1 lg:col-span-5">
-            <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-7">
+            <div className="glass-panel rounded-2xl p-3.5 shadow-glass sm:rounded-3xl sm:p-5 lg:p-7">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-widePlus text-crema">
+                <span className="text-[11px] font-semibold uppercase tracking-widePlus text-crema sm:text-xs">
                   Stage {currentStage.number} / 0{stageCount}
                 </span>
-                <span className="h-1.5 w-20 overflow-hidden rounded-full bg-cocoa">
+                <span className="h-1.5 w-16 overflow-hidden rounded-full bg-cocoa sm:w-20">
                   <span
                     className="block h-full bg-crema transition-all duration-200"
                     style={{ width: `${Math.round(((activeStageIndex + 1) / stageCount) * 100)}%` }}
@@ -251,23 +251,23 @@ export function ArtOfCoffeeSection({
                 </span>
               </div>
 
-              <h3 className="mt-3 font-display text-3xl font-semibold text-cream sm:text-4xl">
+              <h3 className="mt-1.5 font-display text-2xl font-semibold text-cream sm:mt-3 sm:text-3xl lg:text-4xl">
                 {currentStage.title}
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-cream/80">
+              <p className="mt-1.5 text-xs leading-relaxed text-cream/80 sm:mt-3 sm:text-sm">
                 {currentStage.caption}
               </p>
 
               {/* Live Stage Telemetry (Roasting Temp/Level & Extraction Timer/Weight) */}
               {liveTelemetry && (
-                <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-crema/25 bg-espresso/75 p-3.5">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-xl border border-crema/25 bg-espresso/75 p-2.5 sm:mt-5 sm:gap-3 sm:rounded-2xl sm:p-3.5">
                   {liveTelemetry.map((item) => (
                     <div key={item.label}>
-                      <p className="text-[11px] uppercase tracking-editorial text-crema/75">
+                      <p className="text-[10px] uppercase tracking-editorial text-crema/75 sm:text-[11px]">
                         {item.label}
                       </p>
-                      <p className="mt-1 font-display text-xl font-semibold tabular-nums text-crema">
+                      <p className="mt-0.5 font-display text-lg font-semibold tabular-nums text-crema sm:mt-1 sm:text-xl">
                         {item.value}
                       </p>
                     </div>
@@ -276,13 +276,13 @@ export function ArtOfCoffeeSection({
               )}
 
               {/* Stage Metrics */}
-              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-crema/15 pt-4">
-                {currentStage.metrics.map((m) => (
-                  <div key={m.label}>
-                    <dt className="text-[11px] uppercase tracking-editorial text-cream/55">
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-crema/15 pt-2.5 sm:mt-5 sm:gap-x-4 sm:gap-y-3 sm:pt-4">
+                {currentStage.metrics.slice(0, 4).map((m, idx) => (
+                  <div key={m.label} className={idx >= 2 ? 'hidden sm:block' : ''}>
+                    <dt className="text-[10px] uppercase tracking-editorial text-cream/55 sm:text-[11px]">
                       {m.label}
                     </dt>
-                    <dd className="mt-0.5 text-xs font-medium text-cream sm:text-sm">
+                    <dd className="mt-0.5 text-[11px] font-medium text-cream sm:text-sm">
                       {m.value}
                     </dd>
                   </div>
@@ -294,12 +294,12 @@ export function ArtOfCoffeeSection({
 
         {/* Bottom 6-Step Clickable Progress Bar + Controls */}
         <div className="relative z-30 mx-auto w-full max-w-7xl">
-          <div className="glass-panel flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="glass-panel flex flex-col gap-2 rounded-2xl p-2.5 sm:p-3 lg:flex-row lg:items-center lg:justify-between lg:px-5">
             {/* 6-step progress pills */}
             <div
               role="tablist"
               aria-label="Coffee journey stages"
-              className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-1 sm:items-center sm:gap-2"
+              className="grid grid-cols-6 gap-1 sm:gap-1.5 lg:flex lg:flex-1 lg:items-center lg:gap-2"
             >
               {ART_OF_COFFEE.stages.map((stage, idx) => {
                 const isActive = idx === activeStageIndex;
@@ -311,7 +311,7 @@ export function ArtOfCoffeeSection({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => jumpToStage(idx)}
-                    className={`touch-target flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
+                    className={`touch-target flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-medium transition sm:px-2.5 sm:text-xs ${
                       isActive
                         ? 'bg-crema text-espresso shadow-glow'
                         : isCompleted
@@ -320,7 +320,7 @@ export function ArtOfCoffeeSection({
                     }`}
                   >
                     <span className="tabular-nums font-semibold">{stage.number}</span>
-                    <span className="hidden truncate md:inline">
+                    <span className="hidden truncate md:inline lg:hidden xl:inline">
                       {stage.shortTitle || stage.title.split(' ')[0]}
                     </span>
                   </button>
@@ -329,13 +329,13 @@ export function ArtOfCoffeeSection({
             </div>
 
             {/* Auto-Play & Next Stage Controls */}
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex shrink-0 items-center justify-end gap-2">
               {!reducedMotion && (
                 <button
                   type="button"
                   onClick={() => setAutoPlay((v) => !v)}
                   aria-pressed={autoPlay}
-                  className="touch-target inline-flex items-center justify-center gap-2 rounded-xl border border-crema/30 bg-espresso/70 px-4 py-2 text-xs font-semibold uppercase tracking-editorial text-cream transition hover:border-crema"
+                  className="touch-target inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-crema/30 bg-espresso/70 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-editorial text-cream transition hover:border-crema sm:flex-initial sm:px-4 sm:text-xs"
                 >
                   {autoPlay ? (
                     <>
@@ -354,7 +354,7 @@ export function ArtOfCoffeeSection({
               <button
                 type="button"
                 onClick={handleNext}
-                className="touch-target inline-flex items-center justify-center gap-2 rounded-xl bg-crema px-4 py-2 text-xs font-semibold uppercase tracking-editorial text-espresso transition hover:bg-cream"
+                className="touch-target inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-crema px-3.5 py-2 text-[11px] font-semibold uppercase tracking-editorial text-espresso transition hover:bg-cream sm:flex-initial sm:px-4 sm:text-xs"
               >
                 Next stage
                 <ArrowRight className="h-3.5 w-3.5" />

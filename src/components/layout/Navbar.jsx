@@ -95,13 +95,13 @@ export function Navbar({ currentPath, onNavigate }) {
               />
             </svg>
           </span>
-          <span className="font-display text-lg font-semibold tracking-editorial text-cream sm:text-xl">
+          <span className="whitespace-nowrap font-display text-base font-semibold tracking-editorial text-cream sm:text-lg xl:text-xl">
             {BUSINESS.brand}
           </span>
         </a>
 
         {/* Desktop Nav Links */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {NAVIGATION.links.map((item) => {
             const isRoute = item.href.startsWith('/');
             const active = isRoute && currentPath === item.href;
@@ -111,7 +111,7 @@ export function Navbar({ currentPath, onNavigate }) {
                 href={isRoute ? withBase(item.href) : item.href}
                 onClick={(e) => handleLinkClick(e, item.href)}
                 aria-current={active ? 'page' : undefined}
-                className={`touch-target inline-flex items-center px-3.5 text-xs font-medium uppercase tracking-editorial transition hover:text-crema ${
+                className={`touch-target inline-flex items-center whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-editorial transition hover:text-crema xl:px-3.5 xl:text-xs ${
                   active ? 'text-crema' : 'text-cream/80'
                 }`}
               >
@@ -122,11 +122,11 @@ export function Navbar({ currentPath, onNavigate }) {
         </nav>
 
         {/* Desktop CTA + Mobile Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={NAVIGATION.ctaHref}
             onClick={(e) => handleLinkClick(e, NAVIGATION.ctaHref)}
-            className="touch-target hidden items-center justify-center rounded-full border border-crema/50 bg-crema/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-editorial text-crema transition hover:border-crema hover:bg-crema hover:text-espresso sm:inline-flex"
+            className="touch-target hidden items-center justify-center whitespace-nowrap rounded-full border border-crema/50 bg-crema/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-editorial text-crema transition hover:border-crema hover:bg-crema hover:text-espresso sm:inline-flex xl:px-5 xl:py-2.5 xl:text-xs"
           >
             {NAVIGATION.ctaLabel}
           </a>

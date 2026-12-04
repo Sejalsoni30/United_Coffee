@@ -156,7 +156,7 @@ export function PerfectCupSection({
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-12">
           {/* 3D Glass Cup Viewport */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto aspect-square w-full max-w-[440px] rounded-3xl border border-crema/15 bg-gradient-to-b from-roast/50 to-espresso shadow-glass">
+            <div className="relative mx-auto aspect-square w-full max-w-[310px] rounded-3xl border border-crema/15 bg-gradient-to-b from-roast/50 to-espresso shadow-glass sm:max-w-[400px] lg:max-w-[440px]">
               <div
                 ref={viewRef}
                 className="pointer-events-auto h-full w-full touch-pan-y"

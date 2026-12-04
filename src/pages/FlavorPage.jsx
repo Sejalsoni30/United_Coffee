@@ -128,7 +128,7 @@ export function FlavorPage({
               <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
                 {seasonGroup.season} Collection · {seasonGroup.subtitle}
               </p>
-              <h1 className="mt-4 font-display text-5xl font-medium leading-[0.98] text-cream sm:text-6xl lg:text-7xl">
+              <h1 className="mt-4 font-display text-4xl font-medium leading-[0.98] text-cream sm:text-6xl lg:text-7xl">
                 {flavor.name}
               </h1>
               <p className="mt-5 font-display text-2xl italic text-crema/90 sm:text-3xl">
@@ -320,7 +320,7 @@ export function FlavorPage({
             <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
               Seasonal Menu Notes
             </p>
-            <h1 className="mt-3 font-display text-5xl font-medium text-cream sm:text-6xl">
+            <h1 className="mt-3 font-display text-4xl font-medium text-cream sm:text-5xl lg:text-6xl">
               {activeSeason
                 ? `${activeSeason.season} coffee flavors`
                 : 'Seasonal coffee flavors'}

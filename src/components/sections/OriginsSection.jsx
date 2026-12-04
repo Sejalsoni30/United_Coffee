@@ -56,7 +56,7 @@ export function OriginsSection({
           <div className="lg:col-span-6">
             <div
               ref={viewRef}
-              className="relative mx-auto aspect-square w-full max-w-[440px] rounded-full border border-crema/15 bg-gradient-to-b from-roast/60 to-espresso shadow-glass"
+              className="relative mx-auto aspect-square w-full max-w-[300px] rounded-full border border-crema/15 bg-gradient-to-b from-roast/60 to-espresso shadow-glass sm:max-w-[380px] lg:max-w-[440px]"
             >
               {webglSupported ? (
                 isVisible && (

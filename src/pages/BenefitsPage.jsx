@@ -59,7 +59,7 @@ export function BenefitsPage({ onNavigate, onExploreProcess }) {
           <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
             {COFFEE_BENEFITS.eyebrow}
           </p>
-          <h1 className="mt-4 font-display text-5xl font-medium leading-[0.98] text-cream sm:text-6xl lg:text-7xl">
+          <h1 className="mt-4 font-display text-4xl font-medium leading-[0.98] text-cream sm:text-6xl lg:text-7xl">
             {COFFEE_BENEFITS.heading}
           </h1>
           <p className="mt-5 text-base leading-relaxed text-cream/80 sm:text-lg">
