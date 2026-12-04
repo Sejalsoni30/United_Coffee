@@ -22,8 +22,9 @@ const SharedCanvas = lazy(() =>
 export default function App() {
   const containerRef = useRef(null);
   const [path, setPath] = useState(() => window.location.pathname || '/');
+  const [sceneReady, setSceneReady] = useState(false);
   const [ready, setReady] = useState(false);
-  const [canvasActive, setCanvasActive] = useState(true);
+  const [canvasActive, setCanvasActive] = useState(false);
   const [webglSupported] = useState(() => hasWebGLSupport());
 
   const reducedMotion = useReducedMotion();
@@ -52,6 +53,7 @@ export default function App() {
       return (
         <HomePage
           appReady={ready}
+          onSceneReady={() => setSceneReady(true)}
           webglSupported={webglSupported}
           particleScale={tier.particleScale}
           reducedMotion={reducedMotion}
@@ -77,11 +79,11 @@ export default function App() {
           Skip to main content
         </a>
 
-        <Loader onReady={() => setReady(true)} />
+        <Loader sceneReady={isHome ? sceneReady : true} onReady={() => setReady(true)} />
         <FilmGrain />
         <Navbar currentPath={path} onNavigate={navigate} />
 
-        {/* Single shared WebGL context for all 3D views on Home */}
+        {/* Single shared WebGL context for Process, Brew, and Origins views */}
         {isHome && webglSupported && (
           <ErrorBoundary fallback={null}>
             <Suspense fallback={null}>

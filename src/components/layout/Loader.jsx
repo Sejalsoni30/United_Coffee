@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
 import { BUSINESS } from '../../data/content';
 
-export function Loader({ onReady }) {
-  const [progress, setProgress] = useState(15);
+export function Loader({ sceneReady = false, onReady }) {
+  const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
   const doneRef = useRef(false);
+  const sceneReadyRef = useRef(sceneReady);
+  sceneReadyRef.current = sceneReady;
 
   useEffect(() => {
-    let target = 55;
-    let current = 15;
+    const start = performance.now();
+    const minDuration = 1850; // ~2s cup-filling intro before releasing Hero play
     let rafId = null;
 
     const finish = () => {
@@ -21,58 +22,27 @@ export function Loader({ onReady }) {
       onReady?.();
       window.setTimeout(() => {
         setVisible(false);
-      }, 260);
+      }, 320);
     };
 
-    const manager = THREE.DefaultLoadingManager;
-    const prevOnProgress = manager.onProgress;
-    const prevOnLoad = manager.onLoad;
+    const tick = (now) => {
+      const elapsed = now - start;
+      const timeFrac = Math.min(1, elapsed / minDuration);
+      const eased = 1 - Math.pow(1 - timeFrac, 2);
+      const readyNow = sceneReadyRef.current || elapsed > 2600;
+      const pct = readyNow ? Math.round(eased * 100) : Math.min(88, Math.round(eased * 88));
 
-    manager.onProgress = (url, loaded, total) => {
-      if (total > 0) {
-        target = Math.max(target, Math.round((loaded / total) * 92));
-      }
-      prevOnProgress?.(url, loaded, total);
-    };
-
-    manager.onLoad = () => {
-      target = 100;
-      prevOnLoad?.();
-    };
-
-    Promise.all([
-      document.fonts ? document.fonts.ready : Promise.resolve(),
-      new Promise((resolve) => {
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-          resolve();
-        } else {
-          window.addEventListener('DOMContentLoaded', resolve, { once: true });
-        }
-      }),
-    ]).then(() => {
-      target = 100;
-    });
-
-    const safetyTimer = window.setTimeout(() => {
-      target = 100;
-    }, 600);
-
-    const tick = () => {
-      current += (target - current) * 0.36;
-      if (target >= 100 && current > 97) {
+      setProgress(pct);
+      if (timeFrac >= 1 && readyNow) {
         finish();
         return;
       }
-      setProgress(Math.min(99, Math.round(current)));
       rafId = window.requestAnimationFrame(tick);
     };
-    rafId = window.requestAnimationFrame(tick);
 
+    rafId = window.requestAnimationFrame(tick);
     return () => {
-      window.clearTimeout(safetyTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
-      manager.onProgress = prevOnProgress;
-      manager.onLoad = prevOnLoad;
     };
   }, [onReady]);
 
@@ -85,7 +55,7 @@ export function Loader({ onReady }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${BUSINESS.brand}, ${progress}%`}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-espresso transition-opacity duration-250 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-espresso transition-opacity duration-300 ${
         fading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >

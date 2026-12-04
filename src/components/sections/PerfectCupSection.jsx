@@ -43,7 +43,7 @@ export function PerfectCupSection({
         setIsVisible(entry.isIntersecting);
         onVisibilityChange?.('brew', entry.isIntersecting);
       },
-      { rootMargin: '180px' }
+      { rootMargin: '40px' }
     );
     obs.observe(el);
     return () => obs.disconnect();

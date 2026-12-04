@@ -76,7 +76,7 @@ export function ArtOfCoffeeSection({
         onVisibilityChange?.('journey', entry.isIntersecting);
         if (!entry.isIntersecting) setAutoPlay(false);
       },
-      { rootMargin: '200px' }
+      { rootMargin: '40px' }
     );
     obs.observe(el);
     return () => obs.disconnect();

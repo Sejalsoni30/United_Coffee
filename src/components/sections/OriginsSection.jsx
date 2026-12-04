@@ -25,7 +25,7 @@ export function OriginsSection({
         setIsVisible(entry.isIntersecting);
         onVisibilityChange?.('origins', entry.isIntersecting);
       },
-      { rootMargin: '180px' }
+      { rootMargin: '40px' }
     );
     obs.observe(el);
     return () => obs.disconnect();

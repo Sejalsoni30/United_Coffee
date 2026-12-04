@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { HeroSection } from '../components/sections/HeroSection';
+import Hero from '../hero/Hero';
 import { ArtOfCoffeeSection } from '../components/sections/ArtOfCoffeeSection';
 import { PerfectCupSection } from '../components/sections/PerfectCupSection';
 import { OriginsSection } from '../components/sections/OriginsSection';
@@ -11,12 +11,13 @@ import { ContactSection } from '../components/sections/ContactSection';
 
 export function HomePage({
   appReady,
+  onSceneReady,
   webglSupported,
   particleScale,
   reducedMotion,
   onCanvasActiveChange,
 }) {
-  const [visibleMap, setVisibleMap] = useState({ hero: true });
+  const [visibleMap, setVisibleMap] = useState({});
 
   const handleVisibilityChange = useCallback(
     (key, visible) => {
@@ -31,21 +32,9 @@ export function HomePage({
     [onCanvasActiveChange]
   );
 
-  const scrollTo = (selector) => {
-    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <main id="main-content" data-active-views={Object.keys(visibleMap).filter((k) => visibleMap[k]).join(',')}>
-      <HeroSection
-        appReady={appReady}
-        webglSupported={webglSupported}
-        particleScale={particleScale}
-        reducedMotion={reducedMotion}
-        onExploreProcess={() => scrollTo('#process')}
-        onDiscoverCoffee={() => scrollTo('#origins')}
-        onVisibilityChange={handleVisibilityChange}
-      />
+      <Hero play={appReady} onReady={onSceneReady} />
 
       <ArtOfCoffeeSection
         webglSupported={webglSupported}
