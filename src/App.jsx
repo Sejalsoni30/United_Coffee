@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -30,6 +30,9 @@ export default function App() {
   const reducedMotion = useReducedMotion();
   const tier = useDeviceTier();
 
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleLoaderReady = useCallback(() => setReady(true), []);
+
   useLenisScroll({ disabled: reducedMotion });
 
   useEffect(() => {
@@ -53,7 +56,7 @@ export default function App() {
       return (
         <HomePage
           appReady={ready}
-          onSceneReady={() => setSceneReady(true)}
+          onSceneReady={handleSceneReady}
           webglSupported={webglSupported}
           particleScale={tier.particleScale}
           reducedMotion={reducedMotion}
@@ -79,7 +82,7 @@ export default function App() {
           Skip to main content
         </a>
 
-        <Loader sceneReady={isHome ? sceneReady : true} onReady={() => setReady(true)} />
+        <Loader sceneReady={isHome ? sceneReady : true} onReady={handleLoaderReady} />
         <FilmGrain />
         <Navbar currentPath={path} onNavigate={navigate} />
 

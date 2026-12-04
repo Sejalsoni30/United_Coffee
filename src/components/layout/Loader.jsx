@@ -7,7 +7,9 @@ export function Loader({ sceneReady = false, onReady }) {
   const [fading, setFading] = useState(false);
   const doneRef = useRef(false);
   const sceneReadyRef = useRef(sceneReady);
+  const onReadyRef = useRef(onReady);
   sceneReadyRef.current = sceneReady;
+  onReadyRef.current = onReady;
 
   useEffect(() => {
     const start = performance.now();
@@ -19,7 +21,7 @@ export function Loader({ sceneReady = false, onReady }) {
       doneRef.current = true;
       setProgress(100);
       setFading(true);
-      onReady?.();
+      onReadyRef.current?.();
       window.setTimeout(() => {
         setVisible(false);
       }, 320);
@@ -44,7 +46,7 @@ export function Loader({ sceneReady = false, onReady }) {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [onReady]);
+  }, []);
 
   if (!visible) return null;
 

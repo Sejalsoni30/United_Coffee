@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Hero from '../hero/Hero';
 import { ArtOfCoffeeSection } from '../components/sections/ArtOfCoffeeSection';
 import { PerfectCupSection } from '../components/sections/PerfectCupSection';
@@ -19,18 +19,17 @@ export function HomePage({
 }) {
   const [visibleMap, setVisibleMap] = useState({});
 
-  const handleVisibilityChange = useCallback(
-    (key, visible) => {
-      setVisibleMap((prev) => {
-        if (prev[key] === visible) return prev;
-        const next = { ...prev, [key]: visible };
-        const anyActive = Object.values(next).some(Boolean);
-        onCanvasActiveChange?.(anyActive);
-        return next;
-      });
-    },
-    [onCanvasActiveChange]
-  );
+  const anyActive = Object.values(visibleMap).some(Boolean);
+  useEffect(() => {
+    onCanvasActiveChange?.(anyActive);
+  }, [anyActive, onCanvasActiveChange]);
+
+  const handleVisibilityChange = useCallback((key, visible) => {
+    setVisibleMap((prev) => {
+      if (prev[key] === visible) return prev;
+      return { ...prev, [key]: visible };
+    });
+  }, []);
 
   return (
     <main id="main-content" data-active-views={Object.keys(visibleMap).filter((k) => visibleMap[k]).join(',')}>
