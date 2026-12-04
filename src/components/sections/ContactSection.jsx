@@ -74,6 +74,18 @@ export function ContactSection() {
         return;
       }
 
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      const isStaticHost =
+        host.endsWith('github.io') || host === 'localhost' || host === '127.0.0.1';
+
+      if (!customEndpoint && isStaticHost) {
+        setStatus({
+          type: 'error',
+          text: 'Contact database is not configured for this build yet. Add your VITE_FIREBASE_* secrets in GitHub Actions (or VITE_CONTACT_ENDPOINT) and redeploy.',
+        });
+        return;
+      }
+
       const endpoint = customEndpoint || CONTACT.formAction;
       const res = await fetch(endpoint, {
         method: 'POST',
