@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { BUSINESS, NAVIGATION } from '../../data/content';
+import { withBase } from '../../utils/paths';
 
 export function Navbar({ currentPath, onNavigate }) {
   const [scrolled, setScrolled] = useState(false);
@@ -41,6 +42,10 @@ export function Navbar({ currentPath, onNavigate }) {
   const handleLinkClick = (e, href) => {
     e.preventDefault();
     setMenuOpen(false);
+    if (href.startsWith('/')) {
+      onNavigate(href);
+      return;
+    }
     if (currentPath !== '/') {
       onNavigate('/');
       window.setTimeout(() => {
@@ -97,16 +102,23 @@ export function Navbar({ currentPath, onNavigate }) {
 
         {/* Desktop Nav Links */}
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-          {NAVIGATION.links.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => handleLinkClick(e, item.href)}
-              className="touch-target inline-flex items-center px-3.5 text-xs font-medium uppercase tracking-editorial text-cream/80 transition hover:text-crema"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAVIGATION.links.map((item) => {
+            const isRoute = item.href.startsWith('/');
+            const active = isRoute && currentPath === item.href;
+            return (
+              <a
+                key={item.href}
+                href={isRoute ? withBase(item.href) : item.href}
+                onClick={(e) => handleLinkClick(e, item.href)}
+                aria-current={active ? 'page' : undefined}
+                className={`touch-target inline-flex items-center px-3.5 text-xs font-medium uppercase tracking-editorial transition hover:text-crema ${
+                  active ? 'text-crema' : 'text-cream/80'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Desktop CTA + Mobile Toggle */}
@@ -144,16 +156,19 @@ export function Navbar({ currentPath, onNavigate }) {
           className="fixed inset-0 top-[68px] z-50 flex flex-col justify-between bg-espresso px-6 py-8 lg:hidden"
         >
           <nav aria-label="Mobile links" className="flex flex-col gap-2">
-            {NAVIGATION.links.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => handleLinkClick(e, item.href)}
-                className="touch-target flex items-center border-b border-crema/10 py-3.5 font-display text-3xl text-cream transition hover:text-crema"
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAVIGATION.links.map((item) => {
+              const isRoute = item.href.startsWith('/');
+              return (
+                <a
+                  key={item.href}
+                  href={isRoute ? withBase(item.href) : item.href}
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className="touch-target flex items-center border-b border-crema/10 py-3.5 font-display text-3xl text-cream transition hover:text-crema"
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="pt-6">

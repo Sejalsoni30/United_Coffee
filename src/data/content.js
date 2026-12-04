@@ -38,6 +38,7 @@ export const NAVIGATION = {
     { label: 'Process', href: '#process' },
     { label: 'Menu', href: '#brew' },
     { label: 'Gallery', href: '#gallery' },
+    { label: 'Benefits', href: '/benefits' },
     { label: 'Contact', href: '#contact' },
   ],
   ctaLabel: 'Start brewing',
@@ -644,4 +645,72 @@ export function getAllFlavorsFlat() {
     group.flavors.map((flavor) => ({ ...flavor, seasonGroup: group }))
   );
 }
+
+export const COFFEE_BENEFITS = {
+  eyebrow: 'Ritual & Wellbeing',
+  heading: 'Benefits of coffee',
+  subtitle:
+    'Beyond aroma and warmth, freshly roasted specialty coffee brings natural plant compounds, gentle mental clarity, and a grounding pause to your day.',
+  highlights: [
+    { label: 'Plant Compounds', value: 'Polyphenols & Chlorogenic Acids' },
+    { label: 'Black Brew Profile', value: 'Virtually Zero Calories or Sugar' },
+    { label: 'Daily Mindful Pace', value: 'Antioxidant-Rich Morning Ritual' },
+  ],
+  pillars: [
+    {
+      id: 'antioxidants',
+      title: 'Rich in Natural Antioxidants',
+      summary:
+        'Coffee beans are naturally packed with polyphenols—especially chlorogenic acids—that help neutralize everyday oxidative stress.',
+      detail:
+        'Light-to-medium roasts retain high levels of these delicate plant compounds while developing sweet caramel aromatics.',
+    },
+    {
+      id: 'focus',
+      title: 'Calm, Sustained Alertness',
+      summary:
+        'Natural caffeine blocks adenosine fatigue signals, sharpening reaction time, memory recall, and sustained attention.',
+      detail:
+        'Enjoyed mid-morning after hydrating, a balanced pour lifts focus smoothly without heavy spikes.',
+    },
+    {
+      id: 'movement',
+      title: 'Pre-Movement & Endurance Support',
+      summary:
+        'A single shot of espresso before training can gently elevate perceived energy and support physical endurance.',
+      detail:
+        'Clean black espresso or an Americano delivers steady drive without unnecessary syrups or heavy additives.',
+    },
+    {
+      id: 'micronutrients',
+      title: 'Trace Minerals & B Vitamins',
+      summary:
+        'Every freshly brewed cup contributes small amounts of riboflavin (vitamin B2), niacin (B3), magnesium, and potassium.',
+      detail:
+        'Clean filtered water and fresh grinding extract soluble minerals cleanly without bitter over-extraction.',
+    },
+    {
+      id: 'metabolic',
+      title: 'Metabolic & Digestive Harmony',
+      summary:
+        'Moderate black coffee consumption is widely associated in nutrition research with healthy metabolic function.',
+      detail:
+        'Freshly roasted, defect-free specialty lots are gentler on the palate and easier to enjoy unsweetened.',
+    },
+    {
+      id: 'ritual',
+      title: 'A Grounding Slow Ritual',
+      summary:
+        'Taking five unhurried minutes to grind, pour, and savor a warm cup helps anchor morning mindfulness.',
+      detail:
+        'Aroma, tactile ceramic warmth, and unhurried pacing turn a daily habit into an intentional pause.',
+    },
+  ],
+  craftNote: {
+    heading: 'Why Roast & Freshness Matter',
+    body: 'Thoughtful sourcing, clean drum roasting, and grinding just before extraction preserve delicate aromatics and natural polyphenols while keeping bitterness low—so your cup tastes balanced on its own.',
+  },
+  moderationNote:
+    'Enjoy coffee mindfully alongside water and balanced meals. Sensitivity varies by person; if you are pregnant, nursing, or managing a medical condition, consult a qualified healthcare professional on daily caffeine intake.',
+};
 

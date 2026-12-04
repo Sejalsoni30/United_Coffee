@@ -78,13 +78,26 @@ export function Footer({ currentPath = '/', onNavigate }) {
         <p>
           © {new Date().getFullYear()} {BUSINESS.brand}. {BUSINESS.tagline}
         </p>
-        <a
-          href={withBase('/privacy')}
-          onClick={(e) => handleRoute(e, '/privacy')}
-          className="touch-target inline-flex items-center transition hover:text-crema"
-        >
-          Privacy Policy
-        </a>
+        <div className="flex flex-wrap items-center gap-6">
+          <a
+            href={withBase('/benefits')}
+            onClick={(e) => handleRoute(e, '/benefits')}
+            className={`touch-target inline-flex items-center transition hover:text-crema ${
+              currentPath === '/benefits' ? 'text-crema' : ''
+            }`}
+          >
+            Benefits of Coffee
+          </a>
+          <a
+            href={withBase('/privacy')}
+            onClick={(e) => handleRoute(e, '/privacy')}
+            className={`touch-target inline-flex items-center transition hover:text-crema ${
+              currentPath === '/privacy' ? 'text-crema' : ''
+            }`}
+          >
+            Privacy Policy
+          </a>
+        </div>
       </div>
     </footer>
   );

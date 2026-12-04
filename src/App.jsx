@@ -7,6 +7,7 @@ import { FilmGrain } from './components/ui/FilmGrain';
 import { StructuredData } from './components/seo/StructuredData';
 import { HomePage } from './pages/HomePage';
 import { FlavorPage } from './pages/FlavorPage';
+import { BenefitsPage } from './pages/BenefitsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -74,6 +75,16 @@ export default function App() {
     [path]
   );
 
+  const handleExploreProcess = useCallback(() => {
+    if (path !== '/' && path !== '') {
+      window.history.pushState({}, '', withBase('/'));
+      setPath('/');
+    }
+    window.setTimeout(() => {
+      document.querySelector('#process')?.scrollIntoView({ behavior: 'smooth' });
+    }, 90);
+  }, [path]);
+
   const normalizedPath = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
   const isHome = normalizedPath === '/' || normalizedPath === '';
 
@@ -87,6 +98,15 @@ export default function App() {
           particleScale={tier.particleScale}
           reducedMotion={reducedMotion}
           onCanvasActiveChange={setCanvasActive}
+        />
+      );
+    }
+
+    if (normalizedPath === '/benefits') {
+      return (
+        <BenefitsPage
+          onNavigate={navigate}
+          onExploreProcess={handleExploreProcess}
         />
       );
     }
