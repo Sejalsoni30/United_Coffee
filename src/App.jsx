@@ -1,0 +1,102 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ErrorBoundary } from './components/layout/ErrorBoundary';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+import { Loader } from './components/layout/Loader';
+import { FilmGrain } from './components/ui/FilmGrain';
+import { StructuredData } from './components/seo/StructuredData';
+import { HomePage } from './pages/HomePage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { useReducedMotion } from './hooks/useReducedMotion';
+import { useDeviceTier } from './hooks/useDeviceTier';
+import { useLenisScroll } from './hooks/useLenisScroll';
+import { hasWebGLSupport } from './components/canvas/webglSupport';
+
+const SharedCanvas = lazy(() =>
+  import('./components/canvas/SharedCanvas').then((m) => ({
+    default: m.SharedCanvas,
+  }))
+);
+
+export default function App() {
+  const containerRef = useRef(null);
+  const [path, setPath] = useState(() => window.location.pathname || '/');
+  const [ready, setReady] = useState(false);
+  const [canvasActive, setCanvasActive] = useState(true);
+  const [webglSupported] = useState(() => hasWebGLSupport());
+
+  const reducedMotion = useReducedMotion();
+  const tier = useDeviceTier();
+
+  useLenisScroll({ disabled: reducedMotion });
+
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname || '/');
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = (nextPath) => {
+    if (nextPath !== path) {
+      window.history.pushState({}, '', nextPath);
+      setPath(nextPath);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  const isHome = path === '/' || path === '';
+
+  const renderPage = () => {
+    if (isHome) {
+      return (
+        <HomePage
+          appReady={ready}
+          webglSupported={webglSupported}
+          particleScale={tier.particleScale}
+          reducedMotion={reducedMotion}
+          onCanvasActiveChange={setCanvasActive}
+        />
+      );
+    }
+    if (path === '/privacy') return <PrivacyPage onNavigate={navigate} />;
+    return <NotFoundPage onNavigate={navigate} />;
+  };
+
+  return (
+    <ErrorBoundary>
+      <StructuredData />
+      <div
+        ref={containerRef}
+        className="relative min-h-screen bg-espresso text-cream"
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-crema focus:px-5 focus:py-2.5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-editorial focus:text-espresso"
+        >
+          Skip to main content
+        </a>
+
+        <Loader onReady={() => setReady(true)} />
+        <FilmGrain />
+        <Navbar currentPath={path} onNavigate={navigate} />
+
+        {/* Single shared WebGL context for all 3D views on Home */}
+        {isHome && webglSupported && (
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <SharedCanvas
+                eventSource={containerRef}
+                dpr={tier.dpr}
+                active={canvasActive}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+
+        {renderPage()}
+        <Footer onNavigate={navigate} />
+      </div>
+    </ErrorBoundary>
+  );
+}
