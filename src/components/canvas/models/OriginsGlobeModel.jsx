@@ -11,7 +11,12 @@ function latLngToVector3(lat, lng, radius = 1.42) {
   return new THREE.Vector3(x, y, z);
 }
 
-export function OriginsGlobeModel({ countries = [], activeId, onSelect }) {
+export function OriginsGlobeModel({
+  countries = [],
+  activeId,
+  reducedMotion = false,
+  onSelect,
+}) {
   const globeRef = useRef();
 
   const activeCountry = useMemo(
@@ -31,6 +36,11 @@ export function OriginsGlobeModel({ countries = [], activeId, onSelect }) {
 
   useFrame((_, delta) => {
     if (!globeRef.current) return;
+    if (reducedMotion) {
+      globeRef.current.rotation.x = targetRot.x;
+      globeRef.current.rotation.y = targetRot.y;
+      return;
+    }
     const damp = Math.min(1, delta * 3.8);
     globeRef.current.rotation.x = THREE.MathUtils.lerp(
       globeRef.current.rotation.x,

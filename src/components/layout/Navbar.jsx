@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { BUSINESS, NAVIGATION } from '../../data/content';
 import { withBase } from '../../utils/paths';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export function Navbar({ currentPath, onNavigate }) {
   const [scrolled, setScrolled] = useState(false);
@@ -16,18 +17,17 @@ export function Navbar({ currentPath, onNavigate }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const closeMobileMenu = useCallback(() => {
+    setMenuOpen(false);
+    toggleBtnRef.current?.focus();
+  }, []);
+
+  useEscapeKey(menuOpen, closeMobileMenu);
+
   useEffect(() => {
     if (!menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        toggleBtnRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
 
     // Move focus into first link inside mobile drawer
     const firstFocusable = drawerRef.current?.querySelector('a, button');
@@ -35,7 +35,6 @@ export function Navbar({ currentPath, onNavigate }) {
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
 

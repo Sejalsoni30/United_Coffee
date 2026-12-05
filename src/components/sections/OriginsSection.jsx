@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, PerspectiveCamera } from '@react-three/drei';
 import { Globe2, MapPin } from 'lucide-react';
 import { ORIGINS } from '../../data/content';
 import { StudioLighting } from '../canvas/StudioLighting';
 import { OriginsGlobeModel } from '../canvas/models/OriginsGlobeModel';
+import { LiveAnnouncement } from '../ui/LiveAnnouncement';
+import { useRovingTabList } from '../../hooks/useRovingTabList';
 
 export function OriginsSection({
   webglSupported = true,
+  reducedMotion = false,
   onVisibilityChange,
 }) {
   const sectionRef = useRef(null);
@@ -16,6 +19,18 @@ export function OriginsSection({
 
   const activeOrigin =
     ORIGINS.countries.find((c) => c.id === activeId) || ORIGINS.countries[0];
+
+  const getCountryKey = useCallback((country) => country.id, []);
+  const handleSelectCountry = useCallback((country) => {
+    setActiveId(country.id);
+  }, []);
+  const { registerTabRef, handleTabKeyDown } = useRovingTabList({
+    items: ORIGINS.countries,
+    getKey: getCountryKey,
+    onSelect: handleSelectCountry,
+  });
+
+  const originAnnouncement = `Selected origin: ${activeOrigin.name}, ${activeOrigin.region}. Altitude: ${activeOrigin.altitude}. Process: ${activeOrigin.process}.`;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -38,6 +53,7 @@ export function OriginsSection({
       aria-label={ORIGINS.heading}
       className="relative border-t border-crema/10 bg-roast/30 px-4 py-24 sm:px-6 lg:px-10"
     >
+      <LiveAnnouncement id="origins-live-status" message={originAnnouncement} />
       <div className="relative z-30 mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
@@ -66,6 +82,7 @@ export function OriginsSection({
                     <OriginsGlobeModel
                       countries={ORIGINS.countries}
                       activeId={activeId}
+                      reducedMotion={reducedMotion}
                       onSelect={setActiveId}
                     />
                   </View>
@@ -91,16 +108,23 @@ export function OriginsSection({
               aria-label="Coffee growing countries"
               className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
             >
-              {ORIGINS.countries.map((country) => {
+              {ORIGINS.countries.map((country, idx) => {
                 const isActive = country.id === activeId;
                 return (
                   <button
                     key={country.id}
+                    ref={(el) => registerTabRef(country.id, el)}
+                    id={`origin-tab-${country.id}`}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
+                    aria-controls="origin-details-panel"
                     onClick={() => setActiveId(country.id)}
-                    className={`touch-target flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold uppercase tracking-editorial transition ${
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`touch-target flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold uppercase tracking-editorial ${
+                      reducedMotion ? '' : 'transition'
+                    } ${
                       isActive
                         ? 'border-crema bg-crema !text-espresso shadow-glow'
                         : 'border-crema/20 bg-espresso/75 !text-cream hover:border-crema/50'
@@ -113,7 +137,12 @@ export function OriginsSection({
               })}
             </div>
 
-            <div className="glass-panel mt-6 rounded-3xl p-6 shadow-glass sm:p-8">
+            <div
+              id="origin-details-panel"
+              role="tabpanel"
+              aria-labelledby={`origin-tab-${activeOrigin.id}`}
+              className="glass-panel mt-6 rounded-3xl p-6 shadow-glass sm:p-8"
+            >
               <p className="text-xs font-semibold uppercase tracking-widePlus text-crema">
                 {activeOrigin.region}
               </p>

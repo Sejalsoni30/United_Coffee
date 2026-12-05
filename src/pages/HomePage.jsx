@@ -50,6 +50,7 @@ export function HomePage({
 
       <OriginsSection
         webglSupported={webglSupported}
+        reducedMotion={reducedMotion}
         onVisibilityChange={handleVisibilityChange}
       />
 

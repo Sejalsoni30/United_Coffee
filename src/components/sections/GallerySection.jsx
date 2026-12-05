@@ -20,6 +20,9 @@ import {
 } from 'lucide-react';
 import { GALLERY } from '../../data/content';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useRovingTabList } from '../../hooks/useRovingTabList';
+import { LiveAnnouncement } from '../ui/LiveAnnouncement';
 
 import gal1_480 from '../../assets/gallery/gal-1-480.webp';
 import gal1_800 from '../../assets/gallery/gal-1-800.webp';
@@ -173,7 +176,7 @@ function BentoTile({
   return (
     <motion.div
       layout={!reducedMotion}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
       style={{
         perspective: canHover && !reducedMotion ? 900 : undefined,
       }}
@@ -192,7 +195,7 @@ function BentoTile({
         onMouseLeave={handleMouseLeave}
         aria-label={`${item.title} — ${item.description}`}
         animate={{ opacity: isDimmed ? 0.56 : 1 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: reducedMotion ? 0 : 0.25 }}
         style={{
           rotateX: canHover && !reducedMotion ? rotateX : 0,
           rotateY: canHover && !reducedMotion ? rotateY : 0,
@@ -319,6 +322,27 @@ export function GallerySection() {
   const activeItem = activeIndex >= 0 ? filteredItems[activeIndex] : null;
   const isOpen = Boolean(activeItem);
 
+  const getFilterKey = useCallback((filter) => filter, []);
+  const handleSelectFilter = useCallback((filter) => {
+    setActiveFilter(filter);
+  }, []);
+  const { registerTabRef, handleTabKeyDown } = useRovingTabList({
+    items: GALLERY.filters,
+    getKey: getFilterKey,
+    onSelect: handleSelectFilter,
+  });
+
+  const activeFilterIndex = Math.max(0, GALLERY.filters.indexOf(activeFilter));
+  const filterAnnouncement = `Active gallery filter: ${activeFilter}. Showing ${filteredItems.length} ${
+    filteredItems.length === 1 ? 'photo' : 'photos'
+  }.`;
+  const viewerAnnouncement =
+    isOpen && activeItem
+      ? `Image ${activeIndex + 1} of ${filteredItems.length}: ${activeItem.title}.${
+          zoom > 1 ? ` Zoomed ${zoom.toFixed(1).replace(/\.0$/, '')}x.` : ''
+        }`
+      : '';
+
   const registerRef = useCallback((id, el) => {
     if (el) triggerRefs.current[id] = el;
   }, []);
@@ -424,7 +448,13 @@ export function GallerySection() {
     setActiveId(id);
   };
 
-  // Lock background scroll, handle keyboard arrows / Escape, and trap focus inside dialog
+  const handleEscapeClose = useCallback(() => {
+    closeViewer({ restoreFocus: true });
+  }, [closeViewer]);
+
+  useEscapeKey(isOpen, handleEscapeClose);
+
+  // Lock background scroll, handle keyboard arrows / Tab inside dialog without Escape conflict
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -435,10 +465,8 @@ export function GallerySection() {
     }, 40);
 
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeViewer({ restoreFocus: true });
-      } else if (e.key === 'ArrowRight') {
+      if (e.defaultPrevented) return;
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         goNext();
       } else if (e.key === 'ArrowLeft') {
@@ -467,7 +495,7 @@ export function GallerySection() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, closeViewer, goNext, goPrev]);
+  }, [isOpen, goNext, goPrev]);
 
   const handleSeeHowItsMade = () => {
     if (!activeItem) return;
@@ -552,6 +580,7 @@ export function GallerySection() {
         aria-label={GALLERY.heading}
         className="border-t border-crema/10 bg-espresso px-4 py-24 sm:px-6 lg:px-10"
       >
+        <LiveAnnouncement id="gallery-filter-live" message={filterAnnouncement} />
         <div className="mx-auto max-w-7xl">
           {/* Left-aligned sentence-case heading + Filter chips */}
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -570,16 +599,23 @@ export function GallerySection() {
               aria-label="Filter gallery by stage"
               className="flex flex-wrap gap-2"
             >
-              {GALLERY.filters.map((filter) => {
+              {GALLERY.filters.map((filter, idx) => {
                 const isActive = activeFilter === filter;
                 return (
                   <button
                     key={filter}
+                    ref={(el) => registerTabRef(filter, el)}
+                    id={`gallery-filter-tab-${idx}`}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
+                    aria-controls="gallery-bento-grid"
                     onClick={() => setActiveFilter(filter)}
-                    className={`touch-target relative rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-editorial transition-colors ${
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`touch-target relative rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-editorial ${
+                      reducedMotion ? '' : 'transition-colors'
+                    } ${
                       isActive
                         ? 'text-espresso'
                         : 'border border-crema/20 bg-roast/60 text-cream/80 hover:border-crema/50 hover:text-cream'
@@ -588,7 +624,10 @@ export function GallerySection() {
                     {isActive && (
                       <motion.span
                         layoutId="gallery-filter-pill"
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.35,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
                         className="absolute inset-0 rounded-full bg-crema shadow-glow"
                       />
                     )}
@@ -602,7 +641,10 @@ export function GallerySection() {
           {/* Editorial 12-column Bento Grid (16px gaps, no empty holes) */}
           <LayoutGroup id="united-gallery-bento">
             <div
+              id="gallery-bento-grid"
               ref={gridRef}
+              role="tabpanel"
+              aria-labelledby={`gallery-filter-tab-${activeFilterIndex}`}
               className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:auto-rows-[240px] lg:grid-cols-12 lg:grid-flow-dense lg:auto-rows-[210px]"
             >
               {filteredItems.map((item) => (
@@ -637,9 +679,10 @@ export function GallerySection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25 }}
               className="fixed inset-0 z-[90] flex flex-col justify-between bg-espresso/95 p-4 backdrop-blur-xl sm:p-6 lg:p-8"
             >
+              <LiveAnnouncement id="gallery-viewer-live" message={viewerAnnouncement} />
               {/* Top Bar: Position + Zoom + Close */}
               <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
                 <p className="text-xs font-semibold uppercase tracking-editorial text-crema">
@@ -696,7 +739,7 @@ export function GallerySection() {
 
                 <motion.div
                   layoutId={reducedMotion ? undefined : `gallery-card-${activeItem.id}`}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: reducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
                   onClick={toggleZoom}
                   className={`relative flex max-h-[60vh] max-w-[82vw] items-center justify-center overflow-hidden rounded-2xl border border-crema/20 bg-roast shadow-glass sm:max-w-4xl ${
                     zoom > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
@@ -709,9 +752,10 @@ export function GallerySection() {
                     height={activeItem.height}
                     style={{
                       transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-                      transition: dragStartRef.current
-                        ? 'none'
-                        : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      transition:
+                        dragStartRef.current || reducedMotion
+                          ? 'none'
+                          : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                     className="max-h-[60vh] w-auto select-none object-contain will-change-transform"
                   />

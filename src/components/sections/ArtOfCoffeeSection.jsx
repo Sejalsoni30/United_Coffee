@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, PerspectiveCamera } from '@react-three/drei';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import { ART_OF_COFFEE } from '../../data/content';
 import { JourneyScene } from '../canvas/JourneyScene';
+import { LiveAnnouncement } from '../ui/LiveAnnouncement';
+import { hasOpenModal, isTypingTarget } from '../../hooks/useEscapeKey';
+import { useRovingTabList } from '../../hooks/useRovingTabList';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -149,10 +152,13 @@ export function ArtOfCoffeeSection({
     const clamped = Math.max(0, Math.min(stageCount - 1, index));
     // Target center-plus-action point of the stage window
     const targetProgress = (clamped + 0.58) / stageCount;
+    setProgress(targetProgress);
 
     if (reducedMotion || !stRef.current) {
-      setProgress(targetProgress);
-      wrapperRef.current?.scrollIntoView({ behavior: 'smooth' });
+      wrapperRef.current?.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
       return;
     }
 
@@ -176,6 +182,57 @@ export function ArtOfCoffeeSection({
     return () => window.removeEventListener('united:jump-stage', onJumpStage);
   }, []);
 
+  // Switch between stages 1–6 via number keys when section is focused or active in viewport
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        isTypingTarget(e.target) ||
+        hasOpenModal()
+      ) {
+        return;
+      }
+
+      const stageNum = Number(e.key);
+      if (!Number.isInteger(stageNum) || stageNum < 1 || stageNum > stageCount) {
+        return;
+      }
+
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
+      const activeEl = document.activeElement;
+      const isFocused = Boolean(activeEl && wrapper.contains(activeEl));
+      const viewTarget = pinnedRef.current || wrapper;
+      const rect = viewTarget.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const isActiveInView = rect.top < vh * 0.75 && rect.bottom > vh * 0.25;
+
+      if (!isFocused && !isActiveInView) return;
+
+      e.preventDefault();
+      jumpToStageRef.current(stageNum - 1);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stageCount]);
+
+  const getStageKey = useCallback((stage) => stage.id, []);
+  const handleSelectStage = useCallback((_, index) => {
+    jumpToStageRef.current(index);
+  }, []);
+  const { registerTabRef, handleTabKeyDown } = useRovingTabList({
+    items: ART_OF_COFFEE.stages,
+    getKey: getStageKey,
+    onSelect: handleSelectStage,
+  });
+
+  const stageAnnouncement = `Stage ${currentStage.number} of 0${stageCount}: ${currentStage.title}. ${currentStage.caption}`;
+
   const handleNext = () => {
     const nextIdx = (activeStageIndex + 1) % stageCount;
     jumpToStage(nextIdx);
@@ -185,11 +242,13 @@ export function ArtOfCoffeeSection({
     <section
       id="process"
       ref={wrapperRef}
+      tabIndex={-1}
       aria-label="The Art of Coffee"
-      className={`relative border-t border-crema/10 bg-roast/30 ${
+      className={`relative border-t border-crema/10 bg-roast/30 focus:outline-none ${
         reducedMotion ? 'min-h-screen' : 'min-h-[460vh]'
       }`}
     >
+      <LiveAnnouncement id="process-stage-live" message={stageAnnouncement} />
       <div
         ref={pinnedRef}
         className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-3 pb-3 pt-[72px] sm:px-6 sm:pb-5 sm:pt-20 lg:h-screen lg:px-10 lg:pb-6 lg:pt-24"
@@ -238,14 +297,19 @@ export function ArtOfCoffeeSection({
 
           {/* Stage Details Glass Panel */}
           <div className="order-2 lg:order-1 lg:col-span-5">
-            <div className="glass-panel rounded-2xl p-3.5 shadow-glass sm:rounded-3xl sm:p-5 lg:p-7">
+            <div
+              id="process-stage-panel"
+              role="tabpanel"
+              aria-labelledby={`process-tab-${currentStage.id}`}
+              className="glass-panel rounded-2xl p-3.5 shadow-glass sm:rounded-3xl sm:p-5 lg:p-7"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-widePlus text-crema sm:text-xs">
                   Stage {currentStage.number} / 0{stageCount}
                 </span>
                 <span className="h-1.5 w-16 overflow-hidden rounded-full bg-cocoa sm:w-20">
                   <span
-                    className="block h-full bg-crema transition-all duration-200"
+                    className={`block h-full bg-crema ${reducedMotion ? '' : 'transition-all duration-200'}`}
                     style={{ width: `${Math.round(((activeStageIndex + 1) / stageCount) * 100)}%` }}
                   />
                 </span>
@@ -307,11 +371,20 @@ export function ArtOfCoffeeSection({
                 return (
                   <button
                     key={stage.id}
+                    ref={(el) => registerTabRef(stage.id, el)}
+                    id={`process-tab-${stage.id}`}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
+                    aria-controls="process-stage-panel"
+                    aria-keyshortcuts={String(idx + 1)}
+                    aria-label={`Stage ${stage.number}: ${stage.title} (Shortcut ${idx + 1})`}
                     onClick={() => jumpToStage(idx)}
-                    className={`touch-target flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-medium transition sm:px-2.5 sm:text-xs ${
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`touch-target flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-medium ${
+                      reducedMotion ? '' : 'transition'
+                    } sm:px-2.5 sm:text-xs ${
                       isActive
                         ? 'bg-crema text-espresso shadow-glow'
                         : isCompleted
